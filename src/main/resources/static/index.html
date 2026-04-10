@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Library Management System — Manage books, issue and return books, track transactions and fines.">
+    <title>LibraVault — Library Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     NAVBAR
+     ══════════════════════════════════════════ -->
+<nav class="navbar">
+    <a href="#" class="navbar-brand" onclick="navigate('home'); return false;">
+        <div class="logo-icon">&#128218;</div>
+        <h1>LibraVault</h1>
+    </a>
+    <ul class="nav-links">
+        <li><a href="#" id="nav-home" class="active" onclick="navigate('home'); return false;">&#127968; Home</a></li>
+        <li><a href="#" id="nav-books" onclick="navigate('books'); return false;">&#128214; Books</a></li>
+        <li><a href="#" id="nav-transactions" onclick="navigate('transactions'); return false;">&#128203; Transactions</a></li>
+    </ul>
+</nav>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ══════════════════════════════════════════
+     MAIN CONTENT
+     ══════════════════════════════════════════ -->
+<div class="main-content">
+
+    <!-- ──────────────────────────────────────
+         HOME PAGE
+         ────────────────────────────────────── -->
+    <div id="page-home" class="page active">
+        <div class="hero">
+            <h2>Welcome to <span>LibraVault</span></h2>
+            <p>Your modern library management dashboard — add books, issue, return, and track everything in one place.</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-value" id="statTotalBooks">0</div>
+                <div class="stat-label">Total Books</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statAvailable">0</div>
+                <div class="stat-label">Available</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statIssued">0</div>
+                <div class="stat-label">Issued</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statTransactions">0</div>
+                <div class="stat-label">Transactions</div>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-section">
+            <div class="search-wrapper">
+                <span class="search-icon">&#128269;</span>
+                <input type="text" id="searchInput" placeholder="Search books by title or author..." oninput="handleSearch()">
+            </div>
+        </div>
+
+        <!-- Search Results (hidden by default) -->
+        <div id="searchResults" style="display:none; margin-bottom: 2rem;">
+            <div class="page-header">
+                <h2>&#128270; Search Results <span class="badge" id="searchCount">0</span></h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="searchResultsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Action Cards -->
+        <div class="cards-grid">
+            <!-- Add Book -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon add">&#10010;</div>
+                    <div>
+                        <h3>Add Book</h3>
+                        <p>Register a new book to the library</p>
+                    </div>
+                </div>
+                <form id="addBookForm" onsubmit="addBook(event)">
+                    <div class="form-group">
+                        <label for="addTitle">Book Title</label>
+                        <input type="text" id="addTitle" placeholder="e.g. The Great Gatsby" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="addAuthor">Author</label>
+                        <input type="text" id="addAuthor" placeholder="e.g. F. Scott Fitzgerald" required>
+                    </div>
+                    <button type="submit" class="btn btn-success" id="addBookBtn">&#10010; Add Book</button>
+                </form>
+            </div>
+
+            <!-- Issue Book -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon issue">&#128228;</div>
+                    <div>
+                        <h3>Issue Book</h3>
+                        <p>Issue a book to a registered user</p>
+                    </div>
+                </div>
+                <form id="issueBookForm" onsubmit="issueBook(event)">
+                    <div class="form-group">
+                        <label for="issueUserId">User</label>
+                        <select id="issueUserId" required>
+                            <option value="">Select a user...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="issueBookId">Book</label>
+                        <select id="issueBookId" required>
+                            <option value="">Select a book...</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="issueBookBtn">&#128228; Issue Book</button>
+                </form>
+            </div>
+
+            <!-- Return Book -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon return">&#128229;</div>
+                    <div>
+                        <h3>Return Book</h3>
+                        <p>Return a previously issued book</p>
+                    </div>
+                </div>
+                <form id="returnBookForm" onsubmit="returnBook(event)">
+                    <div class="form-group">
+                        <label for="returnUserId">User</label>
+                        <select id="returnUserId" required>
+                            <option value="">Select a user...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="returnBookId">Book</label>
+                        <select id="returnBookId" required>
+                            <option value="">Select a book...</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-warning" id="returnBookBtn">&#128229; Return Book</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────
+         BOOKS PAGE
+         ────────────────────────────────────── -->
+    <div id="page-books" class="page">
+        <div class="page-header">
+            <h2>&#128218; Book Collection <span class="badge" id="booksCount">0 books</span></h2>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="booksTableBody">
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <div class="empty-icon">&#128218;</div>
+                                <p>Loading books...</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────
+         TRANSACTIONS PAGE
+         ────────────────────────────────────── -->
+    <div id="page-transactions" class="page">
+        <div class="page-header">
+            <h2>&#128203; Transaction History <span class="badge" id="txnCount">0 records</span></h2>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Book</th>
+                        <th>Issue Date</th>
+                        <th>Return Date</th>
+                        <th>Fine</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="txnTableBody">
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <div class="empty-icon">&#128203;</div>
+                                <p>Loading transactions...</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+     ══════════════════════════════════════════ -->
+<script>
+// ─── State ──────────────────────────────────
+let allBooks = [];
+let allUsers = [];
+let allTransactions = [];
+let searchTimeout = null;
+
+// ─── Navigation ─────────────────────────────
+function navigate(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+
+    document.getElementById('page-' + page).classList.add('active');
+    document.getElementById('nav-' + page).classList.add('active');
+
+    if (page === 'books') loadBooks();
+    if (page === 'transactions') loadTransactions();
+    if (page === 'home') refreshDashboard();
+}
+
+// ─── Toast Notifications ────────────────────
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+
+    const icons = { success: '&#10004;', error: '&#10060;', info: '&#8505;' };
+    toast.innerHTML = `
+        <span class="toast-icon">${icons[type] || icons.info}</span>
+        <span>${message}</span>
+        <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+    `;
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.animation = 'toastOut 0.3s ease forwards';
+        setTimeout(() => toast.remove(), 300);
+    }, 4000);
+}
+
+// ─── API Helpers ────────────────────────────
+async function apiGet(url) {
+    const res = await fetch(url);
+    return JSON.parse(await res.text());
+}
+
+async function apiPost(url, data) {
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+    return JSON.parse(await res.text());
+}
+
+// ─── Dashboard ──────────────────────────────
+async function refreshDashboard() {
+    try {
+        allBooks = await apiGet('/books');
+        allUsers = await apiGet('/users');
+        allTransactions = await apiGet('/transactions');
+
+        const available = allBooks.filter(b => b.available).length;
+        const issued = allBooks.filter(b => !b.available).length;
+
+        document.getElementById('statTotalBooks').textContent = allBooks.length;
+        document.getElementById('statAvailable').textContent = available;
+        document.getElementById('statIssued').textContent = issued;
+        document.getElementById('statTransactions').textContent = allTransactions.length;
+
+        populateDropdowns();
+    } catch (e) {
+        console.error('Dashboard error:', e);
+    }
+}
+
+// ─── Populate Dropdowns ─────────────────────
+function populateDropdowns() {
+    // Users
+    const userSelects = [document.getElementById('issueUserId'), document.getElementById('returnUserId')];
+    userSelects.forEach(sel => {
+        const val = sel.value;
+        sel.innerHTML = '<option value="">Select a user...</option>';
+        allUsers.forEach(u => {
+            sel.innerHTML += `<option value="${u.id}">${u.name} (ID: ${u.id})</option>`;
+        });
+        sel.value = val;
+    });
+
+    // Issue book dropdown — only available books
+    const issueBookSel = document.getElementById('issueBookId');
+    const issueVal = issueBookSel.value;
+    issueBookSel.innerHTML = '<option value="">Select an available book...</option>';
+    allBooks.filter(b => b.available).forEach(b => {
+        issueBookSel.innerHTML += `<option value="${b.id}">${b.title} (ID: ${b.id})</option>`;
+    });
+    issueBookSel.value = issueVal;
+
+    // Return book dropdown — only issued books
+    const returnBookSel = document.getElementById('returnBookId');
+    const returnVal = returnBookSel.value;
+    returnBookSel.innerHTML = '<option value="">Select an issued book...</option>';
+    allBooks.filter(b => !b.available).forEach(b => {
+        returnBookSel.innerHTML += `<option value="${b.id}">${b.title} (ID: ${b.id})</option>`;
+    });
+    returnBookSel.value = returnVal;
+}
+
+// ─── Add Book ───────────────────────────────
+async function addBook(e) {
+    e.preventDefault();
+    const btn = document.getElementById('addBookBtn');
+    const title = document.getElementById('addTitle').value.trim();
+    const author = document.getElementById('addAuthor').value.trim();
+
+    if (!title || !author) {
+        showToast('Please fill in all fields', 'error');
+        return;
+    }
+
+    btn.classList.add('loading');
+    try {
+        const result = await apiPost('/add-book', { title, author });
+        if (result.success) {
+            showToast(result.message, 'success');
+            document.getElementById('addBookForm').reset();
+            refreshDashboard();
+        } else {
+            showToast(result.message, 'error');
+        }
+    } catch (e) {
+        showToast('Failed to add book. Check server.', 'error');
+    }
+    btn.classList.remove('loading');
+}
+
+// ─── Issue Book ─────────────────────────────
+async function issueBook(e) {
+    e.preventDefault();
+    const btn = document.getElementById('issueBookBtn');
+    const userId = parseInt(document.getElementById('issueUserId').value);
+    const bookId = parseInt(document.getElementById('issueBookId').value);
+
+    if (!userId || !bookId) {
+        showToast('Please select both a user and a book', 'error');
+        return;
+    }
+
+    btn.classList.add('loading');
+    try {
+        const result = await apiPost('/issue-book', { userId, bookId });
+        if (result.success) {
+            showToast(result.message, 'success');
+            document.getElementById('issueBookForm').reset();
+            refreshDashboard();
+        } else {
+            showToast(result.message, 'error');
+        }
+    } catch (e) {
+        showToast('Failed to issue book. Check server.', 'error');
+    }
+    btn.classList.remove('loading');
+}
+
+// ─── Return Book ────────────────────────────
+async function returnBook(e) {
+    e.preventDefault();
+    const btn = document.getElementById('returnBookBtn');
+    const userId = parseInt(document.getElementById('returnUserId').value);
+    const bookId = parseInt(document.getElementById('returnBookId').value);
+
+    if (!userId || !bookId) {
+        showToast('Please select both a user and a book', 'error');
+        return;
+    }
+
+    btn.classList.add('loading');
+    try {
+        const result = await apiPost('/return-book', { userId, bookId });
+        if (result.success) {
+            showToast(result.message, 'success');
+            document.getElementById('returnBookForm').reset();
+            refreshDashboard();
+        } else {
+            showToast(result.message, 'error');
+        }
+    } catch (e) {
+        showToast('Failed to return book. Check server.', 'error');
+    }
+    btn.classList.remove('loading');
+}
+
+// ─── Load Books Table ───────────────────────
+async function loadBooks() {
+    try {
+        allBooks = await apiGet('/books');
+        const tbody = document.getElementById('booksTableBody');
+        document.getElementById('booksCount').textContent = allBooks.length + ' books';
+
+        if (allBooks.length === 0) {
+            tbody.innerHTML = `
+                <tr><td colspan="5">
+                    <div class="empty-state">
+                        <div class="empty-icon">&#128218;</div>
+                        <p>No books in the library yet. Add some from the Home page!</p>
+                    </div>
+                </td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = allBooks.map(book => `
+            <tr>
+                <td><strong>#${book.id}</strong></td>
+                <td>${escapeHtml(book.title)}</td>
+                <td>${escapeHtml(book.author)}</td>
+                <td>
+                    <span class="status-badge ${book.available ? 'available' : 'unavailable'}">
+                        ${book.available ? '&#9679; Available' : '&#9679; Issued'}
+                    </span>
+                </td>
+                <td>
+                    <button class="btn btn-danger" onclick="deleteBook(${book.id})" ${!book.available ? 'disabled title="Cannot delete: book is issued"' : ''}>
+                        &#128465; Delete
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (e) {
+        showToast('Failed to load books', 'error');
+    }
+}
+
+// ─── Delete Book ────────────────────────────
+async function deleteBook(id) {
+    if (!confirm('Are you sure you want to delete this book?')) return;
+
+    try {
+        const result = await apiGet('/delete-book?id=' + id);
+        if (result.success) {
+            showToast(result.message, 'success');
+            loadBooks();
+            refreshDashboard();
+        } else {
+            showToast(result.message, 'error');
+        }
+    } catch (e) {
+        showToast('Failed to delete book', 'error');
+    }
+}
+
+// ─── Load Transactions ──────────────────────
+async function loadTransactions() {
+    try {
+        allTransactions = await apiGet('/transactions');
+        const tbody = document.getElementById('txnTableBody');
+        document.getElementById('txnCount').textContent = allTransactions.length + ' records';
+
+        if (allTransactions.length === 0) {
+            tbody.innerHTML = `
+                <tr><td colspan="7">
+                    <div class="empty-state">
+                        <div class="empty-icon">&#128203;</div>
+                        <p>No transactions yet. Issue a book to see records here.</p>
+                    </div>
+                </td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = allTransactions.map(txn => `
+            <tr>
+                <td><strong>#${txn.id}</strong></td>
+                <td>${escapeHtml(txn.userName)} <span style="color: var(--text-muted); font-size:0.78rem;">(ID: ${txn.userId})</span></td>
+                <td>${escapeHtml(txn.bookTitle)} <span style="color: var(--text-muted); font-size:0.78rem;">(ID: ${txn.bookId})</span></td>
+                <td>${txn.issueDate}</td>
+                <td>${txn.returnDate}</td>
+                <td><span class="fine-amount ${txn.fine === 0 ? 'zero' : ''}">&#8377;${txn.fine.toFixed(2)}</span></td>
+                <td>
+                    <span class="status-badge ${txn.status === 'ISSUED' ? 'issued' : 'returned'}">
+                        &#9679; ${txn.status}
+                    </span>
+                </td>
+            </tr>
+        `).join('');
+    } catch (e) {
+        showToast('Failed to load transactions', 'error');
+    }
+}
+
+// ─── Search ─────────────────────────────────
+function handleSearch() {
+    clearTimeout(searchTimeout);
+    const query = document.getElementById('searchInput').value.trim();
+    const resultsDiv = document.getElementById('searchResults');
+
+    if (!query) {
+        resultsDiv.style.display = 'none';
+        return;
+    }
+
+    searchTimeout = setTimeout(async () => {
+        try {
+            const results = await apiGet('/search?q=' + encodeURIComponent(query));
+            resultsDiv.style.display = 'block';
+            document.getElementById('searchCount').textContent = results.length + ' found';
+            const tbody = document.getElementById('searchResultsBody');
+
+            if (results.length === 0) {
+                tbody.innerHTML = `
+                    <tr><td colspan="4">
+                        <div class="empty-state">
+                            <div class="empty-icon">&#128270;</div>
+                            <p>No books match your search.</p>
+                        </div>
+                    </td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = results.map(book => `
+                <tr>
+                    <td><strong>#${book.id}</strong></td>
+                    <td>${escapeHtml(book.title)}</td>
+                    <td>${escapeHtml(book.author)}</td>
+                    <td>
+                        <span class="status-badge ${book.available ? 'available' : 'unavailable'}">
+                            ${book.available ? '&#9679; Available' : '&#9679; Issued'}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (e) {
+            showToast('Search failed', 'error');
+        }
+    }, 300);
+}
+
+// ─── Utils ──────────────────────────────────
+function escapeHtml(str) {
+    if (!str) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+// ─── Init ───────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    refreshDashboard();
+});
+</script>
+
+</body>
+</html>
