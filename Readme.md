@@ -7,7 +7,7 @@ It provides a real-world interface to manage books, users, and transactions with
 
 ## 🎥 Demo
 
-Watch the working demo: 
+Watch the working demo: https://drive.google.com/file/d/1mic6AD190Rmas4O49IwgHh61WsJitq33/view?usp=sharing
 
 ---
 
